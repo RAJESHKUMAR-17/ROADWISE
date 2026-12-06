@@ -91,49 +91,10 @@ if FRONTEND_DIR.exists():
     app.mount("/app", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
 
 
-@app.get("/")
-def root() -> dict[str, Any]:
-    """API root status summary."""
-    return {
-        "application": "ROADWISE — Integrated Urban Risk Analytics System",
-        "dataset": "US Accidents (sobhanmoosavi/us-accidents)",
-        "status": "online",
-        "rbac_enabled": True,
-        "best_model": state.best_model_metadata.get("best_model_name"),
-        "model_version": state.best_model_metadata.get("model_version"),
-        "calibration_verified": state.calibration_verified,
-        "public_endpoints": [
-            "/api/health",
-            "/api/public-summary",
-            "/api/auth/register",
-            "/api/auth/login",
-            "/api/auth/logout",
-            "/api/geocode",
-            "/api/predict",
-            "/api/stakeholder-guidance",
-        ],
-        "protected_endpoints": [
-            "/api/auth/me",
-            "/api/public/dashboard",
-            "/api/police/dashboard",
-            "/api/ems/dashboard",
-            "/api/admin/dashboard",
-            "/api/admin/activity-logs",
-            "/api/admin/users",
-            "/api/predictions/{prediction_id}",
-            "/api/predictions/{prediction_id}/report.pdf",
-            "/api/reports",
-            "/api/model-comparison",
-            "/api/clusters",
-            "/api/hotspots",
-            "/api/analytics",
-            "/api/history",
-        ],
-        "docs_url": "/docs",
-        "register_url": "/app/register.html",
-        "login_url": "/app/login.html",
-        "frontend_url": "/app/index.html",
-    }
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    """Redirect root requests to the ROADWISE frontend landing page."""
+    return RedirectResponse(url="/app/index.html")
 
 
 @app.get("/login")
