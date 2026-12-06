@@ -1,6 +1,7 @@
 """
-MySQL 8.0 Schema Initialization & CRUD Verification for `urban_risk_analytics`
-(US Accidents 2-Input Dataset — Traffic Police & Emergency Services).
+MySQL 8.0 / TiDB Cloud Schema Initialization & CRUD Verification for `urban_risk_analytics`.
+Creates `urban_risk_analytics` if permissions allow, ensures all 6 tables exist, seeds ML
+metrics & cluster profiles, and verifies CRUD operations non-destructively.
 
 Usage:
     python database/verify_mysql_crud.py
@@ -14,7 +15,6 @@ from pathlib import Path
 
 import pymysql
 from dotenv import load_dotenv
-from sqlalchemy import text
 from sqlalchemy.engine import make_url
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -23,8 +23,16 @@ if str(PROJECT_ROOT) not in sys.path:
 
 load_dotenv(PROJECT_ROOT / ".env")
 
-from backend.database import Base, SessionLocal, engine, resolve_database_url  # noqa: E402
+from backend.database import (  # noqa: E402
+    Base,
+    SessionLocal,
+    engine,
+    get_pymysql_connect_args,
+    require_database_configured,
+    resolve_database_url,
+)
 from backend.models_db import (  # noqa: E402
+    ActivityLog,
     ClusterProfile,
     ModelMetric,
     PredictionHistory,
@@ -34,17 +42,19 @@ from backend.models_db import (  # noqa: E402
 from backend.state import initialize_application_state  # noqa: E402
 
 
-def ensure_mysql_database_exists(db_url_str: str) -> str:
-    url = make_url(db_url_str)
+def ensure_mysql_database_exists(db_url: object) -> str:
+    url = make_url(db_url)
     db_name = url.database
     if not db_name:
-        raise RuntimeError("DATABASE_URL must specify a database name.")
+        raise RuntimeError("DATABASE_URL must specify a database name (e.g. urban_risk_analytics).")
+    conn_kwargs = get_pymysql_connect_args()
     conn = pymysql.connect(
         host=url.host or "localhost",
         port=int(url.port or 3306),
         user=url.username or "root",
         password=url.password or "",
         charset="utf8mb4",
+        **conn_kwargs,
     )
     try:
         with conn.cursor() as cur:
@@ -59,13 +69,19 @@ def ensure_mysql_database_exists(db_url_str: str) -> str:
 
 
 def initialize_and_verify_mysql() -> None:
-    db_url = resolve_database_url()
-    db_name = ensure_mysql_database_exists(db_url)
-    print(f"Verified MySQL database `{db_name}` exists.")
+    require_database_configured()
+    assert engine is not None and SessionLocal is not None
 
-    with engine.connect() as conn:
-        conn.execute(text("DROP TABLE IF EXISTS `resource_priorities`"))
-        conn.commit()
+    db_url = resolve_database_url()
+    assert db_url is not None
+    try:
+        db_name = ensure_mysql_database_exists(db_url)
+        print(f"Verified database `{db_name}` exists.")
+    except Exception as exc:
+        print(
+            f"Note: Could not execute CREATE DATABASE automatically ({exc}). "
+            "If using a restricted TiDB Cloud user, ensure database `urban_risk_analytics` exists."
+        )
 
     Base.metadata.create_all(bind=engine)
     initialize_application_state()
@@ -73,15 +89,16 @@ def initialize_and_verify_mysql() -> None:
     db = SessionLocal()
     try:
         print(
-            "MySQL table counts -> "
+            "Database table counts -> "
             f"users={db.query(User).count()}, "
             f"revoked_tokens={db.query(RevokedToken).count()}, "
+            f"activity_logs={db.query(ActivityLog).count()}, "
             f"model_metrics={db.query(ModelMetric).count()}, "
             f"cluster_profiles={db.query(ClusterProfile).count()}, "
             f"prediction_history={db.query(PredictionHistory).count()}"
         )
 
-        # Verify CRUD (INSERT, SELECT, UPDATE, DELETE) cleanly on 2-input PredictionHistory
+        # Verify CRUD (INSERT, SELECT, UPDATE, DELETE) cleanly on PredictionHistory
         probe = PredictionHistory(
             place_query="Los Angeles, CA",
             resolved_address="Los Angeles, Los Angeles County, CA, USA",
@@ -125,7 +142,7 @@ def initialize_and_verify_mysql() -> None:
         db.delete(updated)
         db.commit()
         assert db.query(PredictionHistory).filter(PredictionHistory.id == probe_id).first() is None
-        print("Verified MySQL CRUD operations (INSERT, SELECT, UPDATE, DELETE) cleanly.")
+        print("Verified MySQL/TiDB CRUD operations (INSERT, SELECT, UPDATE, DELETE) cleanly.")
     finally:
         db.close()
 

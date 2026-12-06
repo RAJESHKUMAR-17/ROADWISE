@@ -3,8 +3,8 @@ Administrative Stakeholder Account Provisioning & CRUD Utility (`users` table).
 
 Usage examples:
     python database/manage_users.py ensure-schema
-    python database/manage_users.py create --name "System Administrator" --email "admin@roadwise.gov" --role administrator --password "STRONG_PASSWORD"
-    python database/manage_users.py create --name "Traffic Police Command" --email "police@roadwise.gov" --role traffic_police --password "STRONG_PASSWORD"
+    python database/manage_users.py create --name "System Administrator" --email "admin@roadwise.gov" --role administrator --password-env INIT_ADMIN_PW --if-not-exists
+    python database/manage_users.py create --name "Traffic Police Command" --email "police@roadwise.gov" --role traffic_police --password-env INIT_POLICE_PW --if-not-exists
     python database/manage_users.py list
 """
 
@@ -23,12 +23,14 @@ if str(PROJECT_ROOT) not in sys.path:
 
 load_dotenv(PROJECT_ROOT / ".env")
 
-from backend.database import Base, SessionLocal, engine  # noqa: E402
+from backend.database import Base, SessionLocal, engine, require_database_configured  # noqa: E402
 from backend.models_db import ALLOWED_USER_ROLES, User  # noqa: E402
 from backend.services.auth import hash_password  # noqa: E402
 
 
 def ensure_tables() -> None:
+    require_database_configured()
+    assert engine is not None
     Base.metadata.create_all(bind=engine)
 
 
@@ -38,8 +40,10 @@ def upsert_user(
     password: str,
     role: str,
     is_active: bool = True,
+    if_not_exists: bool = False,
 ) -> User:
     ensure_tables()
+    assert SessionLocal is not None
     norm_email = email.strip().lower()
     if role not in ALLOWED_USER_ROLES:
         raise ValueError(f"Role must be one of {ALLOWED_USER_ROLES}")
@@ -56,6 +60,9 @@ def upsert_user(
             )
             db.add(user)
             action = "Created"
+        elif if_not_exists:
+            print(f"Preserved existing user #{user.user_id}: {user.email} [{user.role}] (password unchanged)")
+            return user
         else:
             user.full_name = full_name.strip()
             user.password_hash = hash_password(password)
@@ -72,6 +79,7 @@ def upsert_user(
 
 def list_users() -> None:
     ensure_tables()
+    assert SessionLocal is not None
     db = SessionLocal()
     try:
         rows = db.query(User).order_by(User.user_id.asc()).all()
@@ -84,10 +92,10 @@ def list_users() -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Manage ROADWISE MySQL stakeholder accounts.")
+    parser = argparse.ArgumentParser(description="Manage ROADWISE MySQL/TiDB stakeholder accounts.")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    sub.add_parser("ensure-schema", help="Create missing RBAC tables in MySQL")
+    sub.add_parser("ensure-schema", help="Create missing RBAC tables in MySQL/TiDB")
     sub.add_parser("list", help="List provisioned users (excluding password hashes)")
 
     p_create = sub.add_parser("create", help="Create or update a stakeholder user")
@@ -97,11 +105,16 @@ def main() -> None:
     p_create.add_argument("--password-env", required=False, default=None)
     p_create.add_argument("--password", required=False, default=None)
     p_create.add_argument("--inactive", action="store_true")
+    p_create.add_argument(
+        "--if-not-exists",
+        action="store_true",
+        help="Skip updating password/fields if user email already exists",
+    )
 
     args = parser.parse_args()
     if args.cmd == "ensure-schema":
         ensure_tables()
-        print("Verified MySQL RBAC schema (`users`, `revoked_tokens`).")
+        print("Verified MySQL/TiDB RBAC schema (`users`, `revoked_tokens`, `activity_logs`, etc.).")
     elif args.cmd == "list":
         list_users()
     elif args.cmd == "create":
@@ -118,6 +131,7 @@ def main() -> None:
             password=pw,
             role=args.role,
             is_active=not args.inactive,
+            if_not_exists=bool(args.if_not_exists),
         )
 
 
