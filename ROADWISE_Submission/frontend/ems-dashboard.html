@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emergency Services Dashboard | ROADWISE Urban Risk Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body data-page="ems-dashboard">
+  <div id="navbar-root"></div>
+
+  <section class="subpage-banner">
+    <div class="subpage-banner-grid grid-faint"></div>
+    <div class="subpage-banner-inner">
+      <div>
+        <span class="eyebrow">Emergency Services Preparedness</span>
+        <h1>Emergency Services Severity &amp; Readiness Dashboard</h1>
+        <p id="ems-welcome-sub">
+          High-severity US accident locations, historical severity and clearance duration analysis,
+          route blockage factors, and emergency readiness guidance.
+        </p>
+      </div>
+      <div style="display:flex; gap:0.55rem; align-items:center; flex-wrap:wrap;">
+        <a href="prediction.html" class="btn btn-coral btn-sm">+ Predict Location Risk</a>
+        <span class="status-pill" id="page-status-pill">
+          <span class="status-dot"></span>
+          <span id="page-status-text">Checking API...</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <main class="container" id="protected-main">
+    <div id="ems-error" class="alert alert-error" style="display:none; margin-bottom:1rem;"></div>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid" style="margin-bottom:1.75rem;">
+      <div class="surface kpi-card">
+        <div class="kpi-label">Historical Severity 3&ndash;4</div>
+        <div class="kpi-value coral" id="ems-kpi-s34-count">&mdash;</div>
+        <div class="kpi-note" id="ems-kpi-s34-pct">National severe share</div>
+      </div>
+      <div class="surface kpi-card">
+        <div class="kpi-label">Median Clearance Duration</div>
+        <div class="kpi-value" id="ems-kpi-duration">&mdash;</div>
+        <div class="kpi-note">Minutes across modeling sample</div>
+      </div>
+      <div class="surface kpi-card">
+        <div class="kpi-label">Severity 4 Major Incidents</div>
+        <div class="kpi-value" id="ems-kpi-s4">&mdash;</div>
+        <div class="kpi-note">Highest-tier roadway closures</div>
+      </div>
+      <div class="surface kpi-card">
+        <div class="kpi-label">High-Risk K-Means Clusters</div>
+        <div class="kpi-value coral" id="ems-kpi-clusters">&mdash;</div>
+        <div class="kpi-note">Elevated severity profiles</div>
+      </div>
+    </section>
+
+    <!-- High-Severity Map + Historical Severity Distribution -->
+    <section class="grid-2 section-block">
+      <div class="surface card-pad">
+        <div class="card-title">
+          <span>High-Severity US Accident Locations</span>
+          <span class="badge badge-high">Top S3&ndash;4 Volume Cities</span>
+        </div>
+        <div class="card-subtitle">Locations ranked by total historical Severity 3&ndash;4 incidents for readiness review</div>
+        <div id="ems-map" class="dashboard-map"></div>
+      </div>
+
+      <div class="surface card-pad">
+        <div class="card-title">Historical Severity &amp; Weather Impact Analysis</div>
+        <div class="card-subtitle">Empirical Severity 3&ndash;4 share across weather conditions affecting response complexity</div>
+        <div class="chart-box" style="height:370px;">
+          <canvas id="ems-weather-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Geographical Regional Exposure + Emergency Readiness Guidance -->
+    <section class="grid-2 section-block">
+      <div class="surface card-pad">
+        <div class="card-title">Geographical Regional Exposure &amp; Clearance Analysis</div>
+        <div class="card-subtitle" id="ems-coverage-note">Loading empirical regional dataset coverage...</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>US Timezone Region</th>
+                <th>Accidents</th>
+                <th>Severity 3&ndash;4 %</th>
+                <th>Severity 4</th>
+                <th>Median Clearance</th>
+              </tr>
+            </thead>
+            <tbody id="ems-regional-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="surface card-pad card-accent-left">
+        <div class="card-top-row">
+          <div>
+            <div class="card-title">Emergency Preparedness &amp; Readiness Guidance</div>
+            <div class="card-subtitle" style="margin-bottom:0;">Select risk tier to inspect Emergency Services protocols</div>
+          </div>
+          <div class="segmented navy" role="tablist">
+            <button type="button" data-ems-tier="LOW RISK">Low</button>
+            <button type="button" class="active" data-ems-tier="MEDIUM RISK">Medium</button>
+            <button type="button" data-ems-tier="HIGH RISK">High</button>
+          </div>
+        </div>
+        <ul class="advisory-list" id="ems-readiness-list" style="margin-bottom:1rem;"></ul>
+        <div class="card-title" style="font-size:0.9rem; margin-top:0.5rem;">Response Route Blockage Factors</div>
+        <p id="ems-route-note" style="font-size:0.78rem; color:var(--muted-foreground); margin:0.2rem 0 0.6rem;"></p>
+        <div id="ems-route-factors" class="kv-list"></div>
+      </div>
+    </section>
+
+    <!-- Top High-Severity Cities & State Clearance Exposure -->
+    <section class="grid-2 section-block">
+      <div class="surface card-pad">
+        <h2 style="font-size:1.02rem; margin-bottom:0.25rem;">High-Severity Location Ranking</h2>
+        <div class="card-subtitle">Cities with highest historical Severity 3&ndash;4 crash counts</div>
+        <div class="table-wrap" style="max-height:320px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>City &amp; State</th>
+                <th>S3&ndash;4 Crashes</th>
+                <th>High-Sev %</th>
+                <th>Cluster</th>
+              </tr>
+            </thead>
+            <tbody id="ems-highsev-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="surface card-pad">
+        <h2 style="font-size:1.02rem; margin-bottom:0.25rem;">State Clearance Duration Exposure</h2>
+        <div class="card-subtitle">Median roadway clearance duration (minutes) and high-severity share per state</div>
+        <div class="table-wrap" style="max-height:320px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>State</th>
+                <th>Sample Crashes</th>
+                <th>High-Sev %</th>
+                <th>Median Clearance</th>
+              </tr>
+            </thead>
+            <tbody id="ems-clearance-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Relevant Emergency Services Prediction History -->
+    <section class="surface card-pad section-block">
+      <div class="card-top-row">
+        <div>
+          <h2 style="font-size:1.05rem;">Emergency Services Prediction History</h2>
+          <div style="font-size:0.8rem; color:var(--muted-foreground);">Role-scoped 2-input predictions saved in MySQL with downloadable PDF reports</div>
+        </div>
+        <a href="history.html" class="btn btn-outline btn-sm">Open Full History &rarr;</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Report ID</th>
+              <th>Resolved US Place</th>
+              <th>Travel Date &amp; Time</th>
+              <th>Predicted Severity</th>
+              <th>Risk Category</th>
+              <th>Confidence</th>
+              <th>Report</th>
+            </tr>
+          </thead>
+          <tbody id="ems-history-body"></tbody>
+        </table>
+      </div>
+      <p id="ems-disclaimer" style="font-size:0.78rem; color:var(--muted-foreground); margin-top:0.85rem;"></p>
+    </section>
+  </main>
+
+  <div id="footer-root"></div>
+  <script src="js/main.js"></script>
+  <script src="js/ems_dashboard.js"></script>
+</body>
+</html>
