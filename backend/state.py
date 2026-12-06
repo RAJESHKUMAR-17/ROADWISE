@@ -31,10 +31,12 @@ from ml.data_pipeline import (  # noqa: E402
     AUDIT_REPORT_PATH,
     DEFAULT_CLEANED_PATH,
     FULL_SUMMARY_PATH,
+    REPO_SUMMARY_PATH,
 )
 from ml.transformers import INTAKE_COLUMNS  # noqa: E402
 
 MODELS_DIR = PROJECT_ROOT / "models"
+RUNTIME_VIEWS_PATH = PROJECT_ROOT / "data" / "processed" / "runtime_views.json"
 
 
 @dataclass
@@ -201,9 +203,50 @@ def _load_json(path: Path) -> dict[str, Any]:
         return json.load(f)
 
 
+def _populate_views_from_runtime_cache() -> bool:
+    """Fallback loader using packaged pre-aggregated JSON when local D: CSV is absent."""
+    if not RUNTIME_VIEWS_PATH.exists():
+        return False
+    cache = _load_json(RUNTIME_VIEWS_PATH)
+    full_ds = state.full_us_summary.get("full_dataset", {})
+    mod_ov = cache.get("modeling_overview", {})
+    hotspots_list = list(cache.get("hotspots", []))
+
+    state.dataset_rows_loaded = int(cache.get("dataset_rows_loaded", 0))
+    state.full_dataset_rows = int(cache.get("full_dataset_rows", full_ds.get("valid_rows", 0)))
+    state.gazetteer = list(cache.get("gazetteer", []))
+    state.form_options = dict(cache.get("form_options", {}))
+    state.hotspots = hotspots_list
+    state.analytics_summary = {
+        "overview": {
+            "full_dataset_rows": int(full_ds.get("total_raw_rows", state.full_dataset_rows)),
+            "full_valid_rows": int(full_ds.get("valid_rows", state.full_dataset_rows)),
+            "full_high_severity_count": int(full_ds.get("high_severity_count", 0)),
+            "full_high_severity_pct": float(full_ds.get("high_severity_pct", 0.0)),
+            "modeling_sample_rows": int(mod_ov.get("modeling_sample_rows", state.dataset_rows_loaded)),
+            "modeling_high_severity_pct": float(mod_ov.get("modeling_high_severity_pct", 33.35)),
+            "median_clearance_minutes": float(mod_ov.get("median_clearance_minutes", 0.0)),
+            "unique_states": int(full_ds.get("unique_states", 49)),
+            "severity_counts": full_ds.get("severity_counts", {}),
+            "total_hotspots": len(hotspots_list),
+        },
+        "pipeline_audit": state.pipeline_audit,
+        "state_breakdown": state.full_us_summary.get("state_breakdown", [])[:20],
+        "monthly_trend": state.full_us_summary.get("monthly_trend", [])[-36:],
+        "hourly_pattern": state.full_us_summary.get("hourly_pattern", []),
+        "weather_breakdown": state.full_us_summary.get("weather_breakdown", [])[:12],
+        "road_feature_breakdown": state.full_us_summary.get("road_feature_breakdown", []),
+        "regional_exposure": cache.get("regional_exposure", []),
+        "state_clearance_stats": cache.get("state_clearance_stats", []),
+    }
+    return True
+
+
 def _prepare_dataset_views() -> None:
     """Build US Accidents hotspots, US gazetteer, spatial index, and analytics views."""
     if not DEFAULT_CLEANED_PATH.exists():
+        if _populate_views_from_runtime_cache():
+            return
         state.errors.append(f"Cleaned US Accidents dataset missing at {DEFAULT_CLEANED_PATH}")
         return
 
@@ -524,8 +567,9 @@ def initialize_application_state() -> None:
         state.cluster_summary = _load_json(cluster_summary_path)
     if AUDIT_REPORT_PATH.exists():
         state.pipeline_audit = _load_json(AUDIT_REPORT_PATH)
-    if FULL_SUMMARY_PATH.exists():
-        state.full_us_summary = _load_json(FULL_SUMMARY_PATH)
+    summary_path = FULL_SUMMARY_PATH if FULL_SUMMARY_PATH.exists() else REPO_SUMMARY_PATH
+    if summary_path.exists():
+        state.full_us_summary = _load_json(summary_path)
 
     _prepare_dataset_views()
     _sync_database_tables()

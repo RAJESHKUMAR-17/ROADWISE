@@ -49,10 +49,26 @@ def resolve_database_url() -> str:
 
 DATABASE_URL = resolve_database_url()
 
+
+def _build_connect_args() -> dict[str, object]:
+    """Build PyMySQL connect_args supporting remote MySQL timeouts and optional TLS/SSL."""
+    args: dict[str, object] = {"connect_timeout": 10}
+    ssl_ca = os.getenv("MYSQL_SSL_CA", "").strip()
+    ssl_enabled = os.getenv("MYSQL_SSL", "").strip().lower() in {"1", "true", "yes", "required"}
+    if ssl_ca:
+        args["ssl"] = {"ca": ssl_ca}
+    elif ssl_enabled:
+        args["ssl"] = {}
+    return args
+
+
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
-    pool_recycle=3600,
+    pool_recycle=300,
+    pool_size=2,
+    max_overflow=3,
+    connect_args=_build_connect_args(),
     echo=False,
 )
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

@@ -98,9 +98,15 @@ def register_general_public_user(
     return user_to_public(user)
 
 
+def _is_https_request(request: Request) -> bool:
+    proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+    return request.url.scheme == "https" or proto == "https"
+
+
 @router.post("/auth/login", response_model=LoginResponse)
 def login_user(
     payload: LoginRequest,
+    request: Request,
     response: Response,
     db: Session = Depends(get_db),
 ) -> LoginResponse:
@@ -127,6 +133,7 @@ def login_user(
         value=token,
         max_age=expires_in,
         httponly=True,
+        secure=_is_https_request(request),
         samesite="lax",
         path="/",
     )
@@ -166,7 +173,12 @@ def logout_user_route(
                 target_resource=f"user:{actor.user_id}",
                 detail="Token revoked on logout.",
             )
-    response.delete_cookie(key=ACCESS_COOKIE_NAME, path="/")
+    response.delete_cookie(
+        key=ACCESS_COOKIE_NAME,
+        path="/",
+        secure=_is_https_request(request),
+        samesite="lax",
+    )
     return {"status": "logged_out", "message": "Session terminated securely."}
 
 

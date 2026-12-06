@@ -37,13 +37,22 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(PROJECT_ROOT / ".env")
 
 DEFAULT_RAW_PATH = Path(
-    os.getenv("US_ACCIDENTS_RAW_PATH", r"D:\archive (4)\US_Accidents_March23.csv")
+    os.getenv("US_ACCIDENTS_RAW_PATH", "").strip()
+    or r"D:\archive (4)\US_Accidents_March23.csv"
 )
 DEFAULT_CLEANED_PATH = Path(
-    os.getenv("US_ACCIDENTS_CLEANED_PATH", r"D:\us_accidents_processed\us_accidents_cleaned.csv")
+    os.getenv("US_ACCIDENTS_CLEANED_PATH", "").strip()
+    or r"D:\us_accidents_processed\us_accidents_cleaned.csv"
 )
-FULL_SUMMARY_PATH = DEFAULT_CLEANED_PATH.parent / "full_us_summary.json"
 AUDIT_REPORT_PATH = PROJECT_ROOT / "data" / "processed" / "pipeline_audit.json"
+REPO_SUMMARY_PATH = PROJECT_ROOT / "data" / "processed" / "full_us_summary.json"
+_custom_summary_env = os.getenv("US_ACCIDENTS_SUMMARY_PATH", "").strip()
+if _custom_summary_env:
+    FULL_SUMMARY_PATH = Path(_custom_summary_env)
+elif (DEFAULT_CLEANED_PATH.parent / "full_us_summary.json").exists():
+    FULL_SUMMARY_PATH = DEFAULT_CLEANED_PATH.parent / "full_us_summary.json"
+else:
+    FULL_SUMMARY_PATH = REPO_SUMMARY_PATH
 
 US_LAT_BOUNDS = (24.0, 49.5)
 US_LNG_BOUNDS = (-125.0, -66.5)

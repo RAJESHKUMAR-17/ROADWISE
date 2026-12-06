@@ -3,7 +3,12 @@ __pycache__/
 *.py[cod]
 *$py.class
 .env
+.env.*
+!.env.example
+.vercel/
 *.db
+*.log
+*.zip
 data/raw/*.csv
 data/processed/*.csv
 .DS_Store

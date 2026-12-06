@@ -1,2 +1,8 @@
-﻿[tool.vercel]
+[project]
+name = "roadwise-urban-risk-analytics"
+version = "2.2.0"
+description = "ROADWISE — Integrated Urban Risk Analytics System (Single FastAPI + RBAC + US Accidents ML)"
+requires-python = ">=3.11"
+
+[tool.vercel]
 entrypoint = "backend.main:app"
