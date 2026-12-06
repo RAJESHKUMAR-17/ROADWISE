@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stakeholder Sign In | ROADWISE Urban Risk Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="login">
+  <div id="navbar-root"></div>
+
+  <section class="subpage-banner">
+    <div class="subpage-banner-grid grid-faint"></div>
+    <div class="subpage-banner-inner">
+      <div>
+        <span class="eyebrow">Role-Based Access Control</span>
+        <h1>ROADWISE Stakeholder Portal</h1>
+        <p>
+          Authenticate with your assigned Traffic Police or Emergency Services account to access
+          role-specific analytics dashboards, the 2-input severity predictor, and PDF report downloads.
+        </p>
+      </div>
+      <span class="status-pill" id="page-status-pill">
+        <span class="status-dot"></span>
+        <span id="page-status-text">Checking API...</span>
+      </span>
+    </div>
+  </section>
+
+  <main class="container">
+    <div class="login-shell">
+      <section class="surface card-pad">
+        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:1.15rem;">
+          <span class="icon-box icon-box-navy">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </span>
+          <div>
+            <h2 style="font-size:1.15rem;">Sign In to Your Operational Role</h2>
+            <div style="font-size:0.82rem; color:var(--muted-foreground);">Verified Argon2id credentials &amp; signed JWT session handling.</div>
+          </div>
+        </div>
+
+        <div id="login-reason-banner" class="alert" style="display:none; margin-bottom:1rem; background:var(--muted); border-color:var(--border); color:var(--primary);"></div>
+        <div id="login-error" class="alert alert-error" style="display:none; margin-bottom:1rem;"></div>
+
+        <form id="login-form" autocomplete="on">
+          <div class="form-group" style="margin-bottom:1rem;">
+            <label for="login-email">Stakeholder Email <span class="req">*</span></label>
+            <input
+              type="email"
+              id="login-email"
+              name="email"
+              class="form-control"
+              placeholder="officer@agency.gov"
+              required
+              autocomplete="username"
+            />
+          </div>
+
+          <div class="form-group" style="margin-bottom:1.15rem;">
+            <label for="login-password">Password <span class="req">*</span></label>
+            <input
+              type="password"
+              id="login-password"
+              name="password"
+              class="form-control"
+              placeholder="Enter your password"
+              required
+              autocomplete="current-password"
+            />
+          </div>
+
+          <button type="submit" id="login-submit-btn" class="btn btn-coral" style="width:100%;">
+            Sign In &rarr;
+          </button>
+        </form>
+
+        <p style="font-size:0.82rem; color:var(--muted-foreground); margin-top:1.1rem; line-height:1.45;">
+          New to ROADWISE? <a href="register.html" style="font-weight:600; color:var(--coral);">Register as General Public</a> or
+          <a href="prediction.html" style="font-weight:600;">try Guest Prediction</a> without an account.
+          Traffic Police, Emergency Services &amp; Administrator accounts are provisioned administratively.
+        </p>
+      </section>
+
+      <aside class="surface card-pad card-accent-left" style="display:flex; flex-direction:column; gap:0.85rem; background:var(--muted);">
+        <div>
+          <span class="eyebrow">Authorized Roles</span>
+          <h3 style="font-size:1.05rem; margin-top:0.25rem;">Role-Based Access Boundaries</h3>
+        </div>
+
+        <div class="surface card-pad" style="padding:0.75rem 0.9rem;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.25rem;">
+            <strong>1. General Public</strong>
+            <span class="badge">general_public</span>
+          </div>
+          <p style="font-size:0.8rem; color:var(--muted-foreground); margin:0;">
+            Redirects to your personal <strong>Public Dashboard</strong> with prediction shortcut, private prediction history, details, PDF reports &amp; road safety tips.
+          </p>
+        </div>
+
+        <div class="surface card-pad" style="padding:0.75rem 0.9rem;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.25rem;">
+            <strong>2. Traffic Police</strong>
+            <span class="profile-role-pill police">traffic_police</span>
+          </div>
+          <p style="font-size:0.8rem; color:var(--muted-foreground); margin:0;">
+            Redirects to the <strong>Traffic Police Dashboard</strong> with US hotspot monitoring, state &amp; hourly crash peaks, patrol focus guidance, and PDF reports.
+          </p>
+        </div>
+
+        <div class="surface card-pad" style="padding:0.75rem 0.9rem;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.25rem;">
+            <strong>3. Emergency Services</strong>
+            <span class="profile-role-pill">emergency_services</span>
+          </div>
+          <p style="font-size:0.8rem; color:var(--muted-foreground); margin:0;">
+            Redirects to the <strong>Emergency Services Dashboard</strong> with Severity 3&ndash;4 locations, clearance exposure, route blockers &amp; readiness advisories.
+          </p>
+        </div>
+
+        <div class="surface card-pad" style="padding:0.75rem 0.9rem;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.25rem;">
+            <strong>4. Administrator</strong>
+            <span class="badge badge-coral">administrator</span>
+          </div>
+          <p style="font-size:0.8rem; color:var(--muted-foreground); margin:0;">
+            Redirects to the <strong>Administrator Console</strong> for user account management, activation controls, system health &amp; MySQL activity logs.
+          </p>
+        </div>
+
+        <p style="font-size:0.76rem; color:var(--muted-foreground); margin-top:auto;">
+          Note: Historical US Accidents analytics only &mdash; ROADWISE does not display live patrol GPS or ambulance unit telemetry.
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+  <script src="js/main.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

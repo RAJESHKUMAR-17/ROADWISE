@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Integrated Urban Risk Analytics System | US Accidents ML</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body data-page="home">
+  <div id="navbar-root"></div>
+
+  <!-- ROADWISE Deep Navy Hero Band -->
+  <section class="hero-band">
+    <div class="hero-inner animate-enter">
+      <div class="hero-pill">
+        <span class="hero-pill-dot"></span>
+        <span>Traffic Police &amp; Emergency Services &middot; US Accidents ML Platform</span>
+      </div>
+      <h1>
+        Predicting Crash Risks.
+        <span class="text-coral">Prioritizing Response.</span>
+      </h1>
+      <p class="hero-subtitle">
+        An intelligent accident severity prediction, spatial hotspot analysis, and dispatch prioritization
+        platform built on the 7.7M-record US Accidents dataset for Traffic Police and Emergency Services.
+      </p>
+      <div class="hero-ctas">
+        <a href="prediction.html" class="btn btn-coral">Try Guest Prediction &rarr;</a>
+        <a href="register.html" class="btn btn-glass">Create Public Account</a>
+        <a href="login.html" class="btn btn-glass">Sign In</a>
+      </div>
+    </div>
+    <div class="road-dash" style="position:absolute; bottom:0; left:0; right:0; opacity:0.9;"></div>
+  </section>
+
+  <!-- Overlapping Elevated 4-Column Feature Strip -->
+  <div class="feature-strip-wrap animate-enter">
+    <div class="surface feature-strip">
+      <div class="feature-strip-item">
+        <span class="icon-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+        </span>
+        <span style="font-size:0.86rem; font-weight:600; color:var(--primary);">7.7M+ US accident records</span>
+      </div>
+      <div class="feature-strip-item">
+        <span class="icon-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </span>
+        <span style="font-size:0.86rem; font-weight:600; color:var(--primary);">Weather, time &amp; road features</span>
+      </div>
+      <div class="feature-strip-item">
+        <span class="icon-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+        </span>
+        <span style="font-size:0.86rem; font-weight:600; color:var(--primary);">Severity classification models</span>
+      </div>
+      <div class="feature-strip-item">
+        <span class="icon-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        <span style="font-size:0.86rem; font-weight:600; color:var(--primary);">Traffic Police &amp; EMS insights</span>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div id="home-error" class="alert alert-error" style="display:none; margin-bottom:1.5rem;"></div>
+
+    <!-- 2-Column Editorial Introduction -->
+    <section class="section-block" style="padding: 1.5rem 0 0.5rem;">
+      <div class="grid-2" style="align-items:start;">
+        <div>
+          <span class="eyebrow">What is Urban Risk Analytics</span>
+          <h2 style="font-size:1.9rem; line-height:1.2;">Turning US crash telemetry into rapid dispatch intelligence</h2>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:0.85rem; color:var(--muted-foreground); font-size:0.95rem;">
+          <p>
+            Integrated Urban Risk Analytics System analyses historical US Accidents records
+            (<code>sobhanmoosavi/us-accidents</code>) across road infrastructure, weather visibility,
+            lighting, and state/county corridors without post-crash data leakage.
+          </p>
+          <p>
+            Supervised Random Forest, Logistic Regression, and Decision Tree models predict high-severity
+            crashes (Severity 3–4), while K-Means clustering helps Traffic Police and Emergency Services
+            stage patrols and EMS units where risk is highest.
+          </p>
+          <a href="about.html" style="font-weight:600; font-size:0.9rem;">Read about the methodology &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live System Statistics -->
+    <section class="kpi-grid">
+      <div class="surface kpi-card">
+        <div class="kpi-label">US Accident Records</div>
+        <div class="kpi-value coral" id="kpi-total-records">—</div>
+        <div class="kpi-note" id="kpi-total-note">Loading US dataset coverage...</div>
+      </div>
+      <div class="surface kpi-card">
+        <div class="kpi-label">High-Severity Rate (S3–4)</div>
+        <div class="kpi-value" id="kpi-severity-rate">—</div>
+        <div class="kpi-note" id="kpi-severity-note">Loading severity breakdown...</div>
+      </div>
+      <div class="surface kpi-card">
+        <div class="kpi-label">Selected Best Model</div>
+        <div class="kpi-value coral" id="kpi-best-model">—</div>
+        <div class="kpi-note" id="kpi-best-metrics">Loading validation metrics...</div>
+      </div>
+      <div class="surface kpi-card">
+        <div class="kpi-label">K-Means Risk Clusters</div>
+        <div class="kpi-value" id="kpi-clusters">—</div>
+        <div class="kpi-note" id="kpi-clusters-note">Loading cluster quality...</div>
+      </div>
+      <div class="surface kpi-card">
+        <div class="kpi-label">US Spatial Hotspots</div>
+        <div class="kpi-value" id="kpi-high-priority">—</div>
+        <div class="kpi-note" id="kpi-priority-note">Loading hotspot coverage...</div>
+      </div>
+    </section>
+
+    <!-- Platform 3-Card Section -->
+    <section class="section-block">
+      <div style="text-align:center; margin-bottom:1.5rem;">
+        <span class="eyebrow">Platform</span>
+        <h2 style="font-size:1.85rem;">Three ways to analyze road safety risk</h2>
+      </div>
+      <div class="grid-3">
+        <a href="prediction.html" class="surface surface-hover card-pad" style="display:flex; flex-direction:column;">
+          <div class="card-top-row">
+            <span class="icon-box icon-box-navy">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+            </span>
+            <span class="mono" style="font-size:0.78rem; color:var(--muted-foreground);">01</span>
+          </div>
+          <h3 style="font-size:1.1rem; margin-bottom:0.45rem;">Crash Severity Prediction</h3>
+          <p style="font-size:0.88rem; color:var(--muted-foreground); flex:1;">
+            Predict Severity 1–4 and risk category from just a US Place and Date/Time, inspect nearby
+            historical accident risk, download a PDF report, and log to MySQL.
+          </p>
+          <span style="margin-top:1rem; font-size:0.85rem; font-weight:600; color:var(--coral);">Try prediction &rarr;</span>
+        </a>
+
+        <a href="analytics.html" class="surface surface-hover card-pad" style="display:flex; flex-direction:column;">
+          <div class="card-top-row">
+            <span class="icon-box icon-box-navy">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+            </span>
+            <span class="mono" style="font-size:0.78rem; color:var(--muted-foreground);">02</span>
+          </div>
+          <h3 style="font-size:1.1rem; margin-bottom:0.45rem;">US Accident Risk Map</h3>
+          <p style="font-size:0.88rem; color:var(--muted-foreground); flex:1;">
+            Explore real US accident hotspots across 49 states on a grayscale Leaflet map with
+            state, cluster, risk-tier, and city filters.
+          </p>
+          <span style="margin-top:1rem; font-size:0.85rem; font-weight:600; color:var(--coral);">Open risk map &rarr;</span>
+        </a>
+
+        <a href="reports.html" class="surface surface-hover card-pad" style="display:flex; flex-direction:column;">
+          <div class="card-top-row">
+            <span class="icon-box icon-box-navy">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </span>
+            <span class="mono" style="font-size:0.78rem; color:var(--muted-foreground);">03</span>
+          </div>
+          <h3 style="font-size:1.1rem; margin-bottom:0.45rem;">Reports &amp; Stakeholder Guidance</h3>
+          <p style="font-size:0.88rem; color:var(--muted-foreground); flex:1;">
+            Compare multi-class Random Forest, Logistic Regression, and Decision Tree metrics, examine K-Means
+            clusters, and download PDF reports with Traffic Police &amp; EMS guidance.
+          </p>
+          <span style="margin-top:1rem; font-size:0.85rem; font-weight:600; color:var(--coral);">View reports &rarr;</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Live US Accident Charts -->
+    <section class="grid-2">
+      <div class="surface card-pad">
+        <div class="card-title">Top 12 US States: Crash Volume vs. High-Severity (%)</div>
+        <div class="card-subtitle">Full-dataset aggregation across 7.7M+ US Accidents records</div>
+        <div class="chart-box">
+          <canvas id="home-state-chart"></canvas>
+        </div>
+      </div>
+      <div class="surface card-pad">
+        <div class="card-title">High-Severity Rate by Weather Condition</div>
+        <div class="card-subtitle">Percentage of Severity 3–4 crashes across meteorological groups</div>
+        <div class="chart-box">
+          <canvas id="home-weather-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Navy CTA Banner -->
+    <section class="cta-banner">
+      <div>
+        <h2>Support Traffic Police &amp; Emergency Services Planning</h2>
+        <p>Authenticate cleanly as Traffic Police or Emergency Services to run 2-input severity predictions, view role dashboards, and download PDF advisories.</p>
+      </div>
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+        <a href="login.html" class="btn btn-coral">Sign In to Portal &rarr;</a>
+        <a href="about.html" class="btn btn-glass">System Documentation</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-root"></div>
+  <script src="js/main.js"></script>
+</body>
+</html>

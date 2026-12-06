@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Traffic Police Dashboard | ROADWISE Urban Risk Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body data-page="police-dashboard">
+  <div id="navbar-root"></div>
+
+  <section class="subpage-banner">
+    <div class="subpage-banner-grid grid-faint"></div>
+    <div class="subpage-banner-inner">
+      <div>
+        <span class="eyebrow">Traffic Police Operations</span>
+        <h1>Traffic Police Analytics &amp; Patrol Planning</h1>
+        <p id="police-welcome-sub">
+          US accident hotspot monitoring, state-wise risk exposure, hourly crash peaks, and risk-based
+          traffic enforcement guidance built strictly from historical US Accidents records.
+        </p>
+      </div>
+      <div style="display:flex; gap:0.55rem; align-items:center; flex-wrap:wrap;">
+        <a href="prediction.html" class="btn btn-coral btn-sm">+ Predict Location Risk</a>
+        <span class="status-pill" id="page-status-pill">
+          <span class="status-dot"></span>
+          <span id="page-status-text">Checking API...</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <main class="container" id="protected-main">
+    <div id="police-error" class="alert alert-error" style="display:none; margin-bottom:1rem;"></div>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid" style="margin-bottom:1.75rem;">
+      <div class="surface kpi-card">
+        <div class="kpi-label">US Records Analyzed</div>
+        <div class="kpi-value" id="tp-kpi-records">&mdash;</div>
+        <div class="kpi-note" id="tp-kpi-states">Across US states</div>
+      </div>
+      <div class="surface kpi-card">
+        <div class="kpi-label">High-Risk Corridors</div>
+        <div class="kpi-value coral" id="tp-kpi-high-spots">&mdash;</div>
+        <div class="kpi-note" id="tp-kpi-total-spots">Monitored hotspots</div>
+      </div>
+      <div class="surface kpi-card">
+        <div class="kpi-label">National S3&ndash;4 Share</div>
+        <div class="kpi-value" id="tp-kpi-s34">&mdash;</div>
+        <div class="kpi-note">Historical serious/severe crashes</div>
+      </div>
+      <div class="surface kpi-card">
+        <div class="kpi-label">Highest Volume Corridor</div>
+        <div class="kpi-value" style="font-size:1.15rem;" id="tp-kpi-top-city">&mdash;</div>
+        <div class="kpi-note">Leading US metro exposure</div>
+      </div>
+    </section>
+
+    <!-- Hotspot Map + Time of Day Frequency -->
+    <section class="grid-2 section-block">
+      <div class="surface card-pad">
+        <div class="card-title">
+          <span>Accident Hotspot Monitoring Map</span>
+          <span class="badge" id="tp-map-badge">Top 30 US Hotspots</span>
+        </div>
+        <div class="card-subtitle">Red markers indicate &ge;28% Severity 3&ndash;4 crash share; size reflects crash volume.</div>
+        <div id="police-map" class="dashboard-map"></div>
+      </div>
+
+      <div class="surface card-pad">
+        <div class="card-title">Accident Frequency &amp; Severity by Time of Day</div>
+        <div class="card-subtitle">24-hour crash volume vs. Severity 3&ndash;4 rate for patrol window planning</div>
+        <div class="chart-box" style="height:370px;">
+          <canvas id="police-hourly-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- State-Wise Analytics + Risk-Based Patrol & Safety Recommendations -->
+    <section class="grid-2 section-block">
+      <div class="surface card-pad">
+        <div class="card-title">State-Wise Accident Volume &amp; High-Severity Rate</div>
+        <div class="card-subtitle">Top US states ranked by crash volume alongside Severity 3&ndash;4 concentration</div>
+        <div class="chart-box">
+          <canvas id="police-state-chart"></canvas>
+        </div>
+      </div>
+
+      <div class="surface card-pad card-accent-left">
+        <div class="card-top-row">
+          <div>
+            <div class="card-title">Traffic Safety &amp; Patrol Guidance</div>
+            <div class="card-subtitle" style="margin-bottom:0;">Select risk tier to inspect Traffic Police recommendations</div>
+          </div>
+          <div class="segmented navy" role="tablist">
+            <button type="button" data-tp-tier="LOW RISK">Low</button>
+            <button type="button" class="active" data-tp-tier="MEDIUM RISK">Medium</button>
+            <button type="button" data-tp-tier="HIGH RISK">High</button>
+          </div>
+        </div>
+        <ul class="advisory-list" id="tp-safety-list" style="margin-bottom:1rem;"></ul>
+        <div id="tp-patrol-windows" class="kv-list"></div>
+      </div>
+    </section>
+
+    <!-- High-Risk Location Monitoring Table -->
+    <section class="surface card-pad section-block">
+      <div class="card-top-row">
+        <div>
+          <h2 style="font-size:1.05rem;">High-Risk US Location Monitoring</h2>
+          <div style="font-size:0.8rem; color:var(--muted-foreground);">Corridors exceeding 28% Severity 3&ndash;4 historical share</div>
+        </div>
+        <span class="badge badge-high" id="tp-highrisk-badge">HIGH RISK CORRIDORS</span>
+      </div>
+      <div class="table-wrap" style="max-height:340px; overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>City &amp; State</th>
+              <th>County</th>
+              <th>Accidents</th>
+              <th>Severe (S3&ndash;4)</th>
+              <th>High-Sev %</th>
+              <th>Typical Weather</th>
+              <th>Cluster</th>
+            </tr>
+          </thead>
+          <tbody id="tp-highrisk-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Relevant Traffic Police Prediction History -->
+    <section class="surface card-pad section-block">
+      <div class="card-top-row">
+        <div>
+          <h2 style="font-size:1.05rem;">Traffic Police Prediction History</h2>
+          <div style="font-size:0.8rem; color:var(--muted-foreground);">Role-scoped 2-input predictions saved in MySQL with downloadable PDF reports</div>
+        </div>
+        <a href="history.html" class="btn btn-outline btn-sm">Open Full History &rarr;</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Report ID</th>
+              <th>Resolved US Place</th>
+              <th>Travel Date &amp; Time</th>
+              <th>Predicted Severity</th>
+              <th>Risk Category</th>
+              <th>Confidence</th>
+              <th>Report</th>
+            </tr>
+          </thead>
+          <tbody id="tp-history-body"></tbody>
+        </table>
+      </div>
+      <p id="tp-disclaimer" style="font-size:0.78rem; color:var(--muted-foreground); margin-top:0.85rem;"></p>
+    </section>
+  </main>
+
+  <div id="footer-root"></div>
+  <script src="js/main.js"></script>
+  <script src="js/police_dashboard.js"></script>
+</body>
+</html>
