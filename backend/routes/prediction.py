@@ -20,7 +20,7 @@ from fastapi.responses import Response
 from sqlalchemy import asc, desc, or_
 from sqlalchemy.orm import Session
 
-from backend.database import get_db
+from backend.database import get_db, get_optional_db
 from backend.models_db import ClusterProfile, PredictionHistory, User
 from backend.schemas import (
     HistoricalContext,
@@ -289,7 +289,7 @@ def get_form_options(_current_user: User = Depends(get_current_user)) -> dict[st
 def predict_severity(
     request: PredictionRequest,
     current_user: User | None = Depends(get_optional_current_user),
-    db: Session = Depends(get_db),
+    db: Session | None = Depends(get_optional_db),
 ) -> PredictionResponse:
     """
     2-Input Severity Prediction (Place + Date/Time) supporting Guest + all 4 authenticated roles:
@@ -348,7 +348,7 @@ def predict_severity(
     )
 
     cluster_profile_dict: dict[str, Any] | None = None
-    if not is_restricted_viewer and dom_cluster_id is not None:
+    if not is_restricted_viewer and dom_cluster_id is not None and db is not None:
         cp_row = db.query(ClusterProfile).filter(ClusterProfile.cluster_id == dom_cluster_id).first()
         if cp_row is not None:
             cluster_profile_dict = {

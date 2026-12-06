@@ -24,7 +24,13 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from backend.database import Base, SessionLocal, engine  # noqa: E402
+from backend.database import (  # noqa: E402
+    DATABASE_CONFIG_ERROR,
+    Base,
+    SessionLocal,
+    engine,
+    is_database_configured,
+)
 from backend.models_db import ClusterProfile, ModelMetric  # noqa: E402
 from ml.clustering import CLUSTER_INPUT_COLS  # noqa: E402
 from ml.data_pipeline import (  # noqa: E402
@@ -457,9 +463,17 @@ def _prepare_dataset_views() -> None:
 
 def _sync_database_tables() -> None:
     """Create MySQL tables if absent and sync model & cluster summaries (no Priorities table)."""
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
+    if not is_database_configured() or engine is None or SessionLocal is None:
+        state.errors.append(
+            DATABASE_CONFIG_ERROR
+            or "MySQL database is not configured; authentication, dashboards, and saved history require DATABASE_URL."
+        )
+        return
+
+    db = None
     try:
+        Base.metadata.create_all(bind=engine)
+        db = SessionLocal()
         models_dict = state.model_metrics.get("models", {})
         model_version = state.model_metrics.get("model_version", "us-accidents-2input-v2.0")
         cal_block = state.model_metrics.get("calibration", {})
@@ -525,8 +539,13 @@ def _sync_database_tables() -> None:
             existing.davies_bouldin_index = dbi
 
         db.commit()
+    except Exception as exc:
+        if db is not None:
+            db.rollback()
+        state.errors.append(f"MySQL initialization unavailable: {exc}")
     finally:
-        db.close()
+        if db is not None:
+            db.close()
 
 
 def initialize_application_state() -> None:

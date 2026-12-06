@@ -11,11 +11,15 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
+for _blas_var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ.setdefault(_blas_var, "1")
+
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import OperationalError
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -23,7 +27,11 @@ if str(PROJECT_ROOT) not in sys.path:
 
 load_dotenv(PROJECT_ROOT / ".env")
 
-from backend.database import check_database_connection, get_database_version  # noqa: E402
+from backend.database import (  # noqa: E402
+    check_database_connection,
+    get_database_version,
+    is_database_configured,
+)
 from backend.routes import analytics, auth, dashboards, prediction, reports  # noqa: E402
 from backend.schemas import HealthResponse  # noqa: E402
 from backend.state import initialize_application_state, state  # noqa: E402
@@ -45,6 +53,17 @@ app = FastAPI(
     version="2.2.0",
     lifespan=lifespan,
 )
+
+
+@app.exception_handler(OperationalError)
+def handle_mysql_operational_error(_request: Request, _exc: OperationalError) -> JSONResponse:
+    """Return HTTP 503 cleanly whenever remote MySQL is unreachable during a request."""
+    return JSONResponse(
+        status_code=503,
+        content={
+            "detail": "MySQL database is currently unreachable. Verify DATABASE_URL and database availability."
+        },
+    )
 
 cors_origins_env = os.getenv("CORS_ORIGINS", "*")
 allow_origins = (
@@ -140,8 +159,9 @@ def public_landing_summary() -> dict[str, Any]:
 @app.get("/api/health", response_model=HealthResponse)
 def health_check() -> HealthResponse:
     """Return backend, MySQL database, best model, calibration, and clustering status."""
+    db_configured = is_database_configured()
     db_ok = check_database_connection()
-    db_ver = get_database_version() if db_ok else None
+    db_ver = get_database_version() if db_ok else ("MySQL (not configured)" if not db_configured else "MySQL (unreachable)")
     best_ok = state.best_model_loaded
     cluster_ok = state.clustering_model_loaded
 

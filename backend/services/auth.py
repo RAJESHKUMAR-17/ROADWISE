@@ -19,7 +19,7 @@ from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatc
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
-from backend.database import get_db
+from backend.database import DATABASE_CONFIG_ERROR, get_db, get_optional_db
 from backend.models_db import ActivityLog, RevokedToken, User
 from backend.schemas import UserPublic
 
@@ -239,14 +239,20 @@ def get_current_user(
 
 def get_optional_current_user(
     request: Request,
-    db: Session = Depends(get_db),
+    db: Session | None = Depends(get_optional_db),
 ) -> User | None:
     """
     Allow Guest (`None`) requests cleanly when no token is provided, while
-    still rejecting invalid/expired/revoked tokens with `401 Unauthorized`.
+    still rejecting invalid/expired/revoked tokens with `401 Unauthorized`
+    (or `503` if a token is provided while MySQL is unconfigured).
     """
     if extract_token_from_request(request) is None:
         return None
+    if db is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=DATABASE_CONFIG_ERROR or "MySQL database is not configured.",
+        )
     return get_current_user(request, db)
 
 
@@ -269,7 +275,7 @@ def require_role(*allowed_roles: str) -> Callable[..., User]:
 
 
 def log_activity(
-    db: Session,
+    db: Session | None,
     action: str,
     actor: User | None = None,
     actor_role: str | None = None,
@@ -279,6 +285,8 @@ def log_activity(
     detail: str | None = None,
 ) -> None:
     """Persist auditable application security & operational activity in MySQL."""
+    if db is None:
+        return
     try:
         entry = ActivityLog(
             user_id=actor.user_id if actor else None,
