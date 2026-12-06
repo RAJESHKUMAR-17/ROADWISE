@@ -1,0 +1,9 @@
+cluster_id,profile_name,risk_tier,accident_count,volume_pct,high_severity_count,high_severity_pct,median_duration_minutes,junction_pct,traffic_signal_pct,top_state,top_weather,centroid_lat,centroid_lng
+4,Severe Traffic Delay Hotspots (CA),HIGH RISK,9579,8.41,5888,61.47,46.3,0.0,7.44,CA,Clear,36.29823,-95.81406
+5,High-Severity Highway & Junction Corridors (CA),HIGH RISK,5433,4.77,2942,54.15,44.7,100.0,1.8,CA,Cloudy,37.19519,-96.15025
+0,Low-Visibility / Weather-Sensitive Corridors (Rain),MEDIUM RISK,9299,8.16,3440,36.99,45.2,0.01,12.02,TX,Rain,37.29651,-87.97761
+1,Mixed-Traffic Regional Corridors (CA),MEDIUM RISK,12038,10.56,4324,35.92,44.8,0.0,8.91,CA,Clear,36.82279,-117.31205
+3,Nighttime Moderate-Risk Corridors (CA),MEDIUM RISK,18878,16.57,6542,34.65,45.3,0.0,12.5,CA,Clear,36.07774,-91.26824
+6,Mixed-Traffic Regional Corridors (TX),MEDIUM RISK,41337,36.27,13761,33.29,46.1,0.0,16.68,TX,Cloudy,35.58407,-84.56463
+2,Signalized Urban Intersection Accidents (FL),LOW RISK,13876,12.18,917,6.61,46.3,0.05,83.6,FL,Cloudy,35.6668,-90.71626
+7,Routine Daytime Minor Incidents (CA),LOW RISK,3516,3.09,192,5.46,45.5,1.22,5.29,CA,Clear,36.32231,-96.01562

@@ -1,0 +1,674 @@
+{
+  "generated_at_utc": "2026-12-02T11:13:16.204258+00:00",
+  "dataset": "US Accidents (sobhanmoosavi/us-accidents)",
+  "n_clusters": 8,
+  "silhouette_score": 0.1474,
+  "davies_bouldin_index": 1.742,
+  "inertia": 1298241.25,
+  "total_records_clustered": 113956,
+  "national_baseline_high_severity_pct": 33.35,
+  "features_used": {
+    "numerical": [
+      "Start_Lat",
+      "Start_Lng",
+      "start_hour",
+      "is_weekend",
+      "is_night",
+      "is_rush_hour",
+      "Temperature(F)",
+      "Humidity(%)",
+      "Visibility(mi)",
+      "Wind_Speed(mph)",
+      "Precipitation(in)",
+      "road_feature_count",
+      "Junction",
+      "Traffic_Signal",
+      "Crossing",
+      "Stop"
+    ],
+    "categorical": [
+      "State",
+      "Timezone",
+      "Weather_Group",
+      "Sunrise_Sunset"
+    ]
+  },
+  "k_evaluation_curve": [
+    {
+      "k": 2,
+      "inertia": 1889078.28,
+      "silhouette_score": 0.1532,
+      "davies_bouldin_index": 2.4073
+    },
+    {
+      "k": 3,
+      "inertia": 1738860.91,
+      "silhouette_score": 0.1391,
+      "davies_bouldin_index": 2.38
+    },
+    {
+      "k": 4,
+      "inertia": 1636572.88,
+      "silhouette_score": 0.1476,
+      "davies_bouldin_index": 2.1857
+    },
+    {
+      "k": 5,
+      "inertia": 1534619.17,
+      "silhouette_score": 0.1171,
+      "davies_bouldin_index": 2.2053
+    },
+    {
+      "k": 6,
+      "inertia": 1466957.85,
+      "silhouette_score": 0.1412,
+      "davies_bouldin_index": 1.9796
+    },
+    {
+      "k": 7,
+      "inertia": 1346488.95,
+      "silhouette_score": 0.1364,
+      "davies_bouldin_index": 1.8878
+    },
+    {
+      "k": 8,
+      "inertia": 1298241.25,
+      "silhouette_score": 0.1474,
+      "davies_bouldin_index": 1.742
+    }
+  ],
+  "cluster_profiles": [
+    {
+      "cluster_id": 4,
+      "profile_name": "Severe Traffic Delay Hotspots (CA)",
+      "risk_tier": "HIGH RISK",
+      "description": "Represents 8.4% of US accidents with a 61.5% high-severity rate (baseline: 33.4%). Night share: 25.6%, Junction share: 0.0%, Traffic Signal share: 7.4%, led by CA under Clear conditions.",
+      "accident_count": 9579,
+      "volume_pct": 8.41,
+      "high_severity_count": 5888,
+      "high_severity_rate": 0.6147,
+      "high_severity_pct": 61.47,
+      "median_duration_minutes": 46.3,
+      "median_visibility_mi": 10.0,
+      "median_temp_f": 66.0,
+      "junction_pct": 0.0,
+      "traffic_signal_pct": 7.44,
+      "weekend_pct": 100.0,
+      "night_pct": 25.64,
+      "avg_start_hour": 12.81,
+      "centroid_lat": 36.29823,
+      "centroid_lng": -95.81406,
+      "top_state": "CA",
+      "top_weather": "Clear",
+      "top_city": "Los Angeles",
+      "top_states": [
+        {
+          "name": "CA",
+          "count": 2475
+        },
+        {
+          "name": "TX",
+          "count": 766
+        },
+        {
+          "name": "FL",
+          "count": 743
+        },
+        {
+          "name": "NY",
+          "count": 474
+        }
+      ],
+      "top_weathers": [
+        {
+          "name": "Clear",
+          "count": 4190
+        },
+        {
+          "name": "Cloudy",
+          "count": 4070
+        },
+        {
+          "name": "Rain",
+          "count": 688
+        },
+        {
+          "name": "Unknown",
+          "count": 262
+        }
+      ],
+      "top_cities": [
+        {
+          "name": "Los Angeles",
+          "count": 267
+        },
+        {
+          "name": "Dallas",
+          "count": 211
+        },
+        {
+          "name": "Houston",
+          "count": 195
+        }
+      ]
+    },
+    {
+      "cluster_id": 5,
+      "profile_name": "High-Severity Highway & Junction Corridors (CA)",
+      "risk_tier": "HIGH RISK",
+      "description": "Represents 4.8% of US accidents with a 54.2% high-severity rate (baseline: 33.4%). Night share: 27.6%, Junction share: 100.0%, Traffic Signal share: 1.8%, led by CA under Cloudy conditions.",
+      "accident_count": 5433,
+      "volume_pct": 4.77,
+      "high_severity_count": 2942,
+      "high_severity_rate": 0.5415,
+      "high_severity_pct": 54.15,
+      "median_duration_minutes": 44.7,
+      "median_visibility_mi": 10.0,
+      "median_temp_f": 63.0,
+      "junction_pct": 100.0,
+      "traffic_signal_pct": 1.8,
+      "weekend_pct": 14.69,
+      "night_pct": 27.61,
+      "avg_start_hour": 11.85,
+      "centroid_lat": 37.19519,
+      "centroid_lng": -96.15025,
+      "top_state": "CA",
+      "top_weather": "Cloudy",
+      "top_city": "Los Angeles",
+      "top_states": [
+        {
+          "name": "CA",
+          "count": 1760
+        },
+        {
+          "name": "NY",
+          "count": 409
+        },
+        {
+          "name": "TX",
+          "count": 375
+        },
+        {
+          "name": "FL",
+          "count": 278
+        }
+      ],
+      "top_weathers": [
+        {
+          "name": "Cloudy",
+          "count": 2335
+        },
+        {
+          "name": "Clear",
+          "count": 2277
+        },
+        {
+          "name": "Rain",
+          "count": 423
+        },
+        {
+          "name": "Fog / Low Visibility",
+          "count": 144
+        }
+      ],
+      "top_cities": [
+        {
+          "name": "Los Angeles",
+          "count": 189
+        },
+        {
+          "name": "Dallas",
+          "count": 107
+        },
+        {
+          "name": "Minneapolis",
+          "count": 103
+        }
+      ]
+    },
+    {
+      "cluster_id": 0,
+      "profile_name": "Low-Visibility / Weather-Sensitive Corridors (Rain)",
+      "risk_tier": "MEDIUM RISK",
+      "description": "Represents 8.2% of US accidents with a 37.0% high-severity rate (baseline: 33.4%). Night share: 23.7%, Junction share: 0.0%, Traffic Signal share: 12.0%, led by TX under Rain conditions.",
+      "accident_count": 9299,
+      "volume_pct": 8.16,
+      "high_severity_count": 3440,
+      "high_severity_rate": 0.3699,
+      "high_severity_pct": 36.99,
+      "median_duration_minutes": 45.2,
+      "median_visibility_mi": 3.0,
+      "median_temp_f": 52.0,
+      "junction_pct": 0.01,
+      "traffic_signal_pct": 12.02,
+      "weekend_pct": 4.99,
+      "night_pct": 23.73,
+      "avg_start_hour": 10.11,
+      "centroid_lat": 37.29651,
+      "centroid_lng": -87.97761,
+      "top_state": "TX",
+      "top_weather": "Rain",
+      "top_city": "Charlotte",
+      "top_states": [
+        {
+          "name": "TX",
+          "count": 882
+        },
+        {
+          "name": "SC",
+          "count": 763
+        },
+        {
+          "name": "CA",
+          "count": 613
+        },
+        {
+          "name": "NC",
+          "count": 541
+        }
+      ],
+      "top_weathers": [
+        {
+          "name": "Rain",
+          "count": 3454
+        },
+        {
+          "name": "Cloudy",
+          "count": 1798
+        },
+        {
+          "name": "Fog / Low Visibility",
+          "count": 1670
+        },
+        {
+          "name": "Snow / Ice",
+          "count": 1434
+        }
+      ],
+      "top_cities": [
+        {
+          "name": "Charlotte",
+          "count": 272
+        },
+        {
+          "name": "Houston",
+          "count": 237
+        },
+        {
+          "name": "Dallas",
+          "count": 175
+        }
+      ]
+    },
+    {
+      "cluster_id": 1,
+      "profile_name": "Mixed-Traffic Regional Corridors (CA)",
+      "risk_tier": "MEDIUM RISK",
+      "description": "Represents 10.6% of US accidents with a 35.9% high-severity rate (baseline: 33.4%). Night share: 6.2%, Junction share: 0.0%, Traffic Signal share: 8.9%, led by CA under Clear conditions.",
+      "accident_count": 12038,
+      "volume_pct": 10.56,
+      "high_severity_count": 4324,
+      "high_severity_rate": 0.3592,
+      "high_severity_pct": 35.92,
+      "median_duration_minutes": 44.8,
+      "median_visibility_mi": 10.0,
+      "median_temp_f": 66.0,
+      "junction_pct": 0.0,
+      "traffic_signal_pct": 8.91,
+      "weekend_pct": 0.0,
+      "night_pct": 6.24,
+      "avg_start_hour": 12.19,
+      "centroid_lat": 36.82279,
+      "centroid_lng": -117.31205,
+      "top_state": "CA",
+      "top_weather": "Clear",
+      "top_city": "Los Angeles",
+      "top_states": [
+        {
+          "name": "CA",
+          "count": 7914
+        },
+        {
+          "name": "AZ",
+          "count": 1070
+        },
+        {
+          "name": "WA",
+          "count": 725
+        },
+        {
+          "name": "CO",
+          "count": 642
+        }
+      ],
+      "top_weathers": [
+        {
+          "name": "Clear",
+          "count": 7022
+        },
+        {
+          "name": "Cloudy",
+          "count": 4093
+        },
+        {
+          "name": "Fog / Low Visibility",
+          "count": 375
+        },
+        {
+          "name": "Unknown",
+          "count": 302
+        }
+      ],
+      "top_cities": [
+        {
+          "name": "Los Angeles",
+          "count": 624
+        },
+        {
+          "name": "Phoenix",
+          "count": 369
+        },
+        {
+          "name": "Sacramento",
+          "count": 268
+        }
+      ]
+    },
+    {
+      "cluster_id": 3,
+      "profile_name": "Nighttime Moderate-Risk Corridors (CA)",
+      "risk_tier": "MEDIUM RISK",
+      "description": "Represents 16.6% of US accidents with a 34.7% high-severity rate (baseline: 33.4%). Night share: 100.0%, Junction share: 0.0%, Traffic Signal share: 12.5%, led by CA under Clear conditions.",
+      "accident_count": 18878,
+      "volume_pct": 16.57,
+      "high_severity_count": 6542,
+      "high_severity_rate": 0.3465,
+      "high_severity_pct": 34.65,
+      "median_duration_minutes": 45.3,
+      "median_visibility_mi": 10.0,
+      "median_temp_f": 55.0,
+      "junction_pct": 0.0,
+      "traffic_signal_pct": 12.5,
+      "weekend_pct": 0.0,
+      "night_pct": 99.96,
+      "avg_start_hour": 10.53,
+      "centroid_lat": 36.07774,
+      "centroid_lng": -91.26824,
+      "top_state": "CA",
+      "top_weather": "Clear",
+      "top_city": "Charlotte",
+      "top_states": [
+        {
+          "name": "CA",
+          "count": 2695
+        },
+        {
+          "name": "FL",
+          "count": 1890
+        },
+        {
+          "name": "TX",
+          "count": 1826
+        },
+        {
+          "name": "SC",
+          "count": 1675
+        }
+      ],
+      "top_weathers": [
+        {
+          "name": "Clear",
+          "count": 8776
+        },
+        {
+          "name": "Cloudy",
+          "count": 8227
+        },
+        {
+          "name": "Rain",
+          "count": 1111
+        },
+        {
+          "name": "Unknown",
+          "count": 344
+        }
+      ],
+      "top_cities": [
+        {
+          "name": "Charlotte",
+          "count": 476
+        },
+        {
+          "name": "Dallas",
+          "count": 467
+        },
+        {
+          "name": "Houston",
+          "count": 445
+        }
+      ]
+    },
+    {
+      "cluster_id": 6,
+      "profile_name": "Mixed-Traffic Regional Corridors (TX)",
+      "risk_tier": "MEDIUM RISK",
+      "description": "Represents 36.3% of US accidents with a 33.3% high-severity rate (baseline: 33.4%). Night share: 0.0%, Junction share: 0.0%, Traffic Signal share: 16.7%, led by TX under Cloudy conditions.",
+      "accident_count": 41337,
+      "volume_pct": 36.27,
+      "high_severity_count": 13761,
+      "high_severity_rate": 0.3329,
+      "high_severity_pct": 33.29,
+      "median_duration_minutes": 46.1,
+      "median_visibility_mi": 10.0,
+      "median_temp_f": 71.1,
+      "junction_pct": 0.0,
+      "traffic_signal_pct": 16.68,
+      "weekend_pct": 0.0,
+      "night_pct": 0.0,
+      "avg_start_hour": 11.78,
+      "centroid_lat": 35.58407,
+      "centroid_lng": -84.56463,
+      "top_state": "TX",
+      "top_weather": "Cloudy",
+      "top_city": "Charlotte",
+      "top_states": [
+        {
+          "name": "TX",
+          "count": 5093
+        },
+        {
+          "name": "SC",
+          "count": 4946
+        },
+        {
+          "name": "FL",
+          "count": 4388
+        },
+        {
+          "name": "NC",
+          "count": 3045
+        }
+      ],
+      "top_weathers": [
+        {
+          "name": "Cloudy",
+          "count": 20244
+        },
+        {
+          "name": "Clear",
+          "count": 18188
+        },
+        {
+          "name": "Rain",
+          "count": 1436
+        },
+        {
+          "name": "Unknown",
+          "count": 723
+        }
+      ],
+      "top_cities": [
+        {
+          "name": "Charlotte",
+          "count": 1521
+        },
+        {
+          "name": "Houston",
+          "count": 1465
+        },
+        {
+          "name": "Baton Rouge",
+          "count": 1058
+        }
+      ]
+    },
+    {
+      "cluster_id": 2,
+      "profile_name": "Signalized Urban Intersection Accidents (FL)",
+      "risk_tier": "LOW RISK",
+      "description": "Represents 12.2% of US accidents with a 6.6% high-severity rate (baseline: 33.4%). Night share: 19.1%, Junction share: 0.1%, Traffic Signal share: 83.6%, led by FL under Cloudy conditions.",
+      "accident_count": 13876,
+      "volume_pct": 12.18,
+      "high_severity_count": 917,
+      "high_severity_rate": 0.0661,
+      "high_severity_pct": 6.61,
+      "median_duration_minutes": 46.3,
+      "median_visibility_mi": 10.0,
+      "median_temp_f": 67.0,
+      "junction_pct": 0.05,
+      "traffic_signal_pct": 83.6,
+      "weekend_pct": 3.47,
+      "night_pct": 19.15,
+      "avg_start_hour": 11.25,
+      "centroid_lat": 35.6668,
+      "centroid_lng": -90.71626,
+      "top_state": "FL",
+      "top_weather": "Cloudy",
+      "top_city": "Charlotte",
+      "top_states": [
+        {
+          "name": "FL",
+          "count": 1909
+        },
+        {
+          "name": "NC",
+          "count": 1785
+        },
+        {
+          "name": "TX",
+          "count": 1427
+        },
+        {
+          "name": "AZ",
+          "count": 1079
+        }
+      ],
+      "top_weathers": [
+        {
+          "name": "Cloudy",
+          "count": 6553
+        },
+        {
+          "name": "Clear",
+          "count": 5913
+        },
+        {
+          "name": "Rain",
+          "count": 730
+        },
+        {
+          "name": "Fog / Low Visibility",
+          "count": 242
+        }
+      ],
+      "top_cities": [
+        {
+          "name": "Charlotte",
+          "count": 905
+        },
+        {
+          "name": "Raleigh",
+          "count": 718
+        },
+        {
+          "name": "Houston",
+          "count": 505
+        }
+      ]
+    },
+    {
+      "cluster_id": 7,
+      "profile_name": "Routine Daytime Minor Incidents (CA)",
+      "risk_tier": "LOW RISK",
+      "description": "Represents 3.1% of US accidents with a 5.5% high-severity rate (baseline: 33.4%). Night share: 25.0%, Junction share: 1.2%, Traffic Signal share: 5.3%, led by CA under Clear conditions.",
+      "accident_count": 3516,
+      "volume_pct": 3.09,
+      "high_severity_count": 192,
+      "high_severity_rate": 0.0546,
+      "high_severity_pct": 5.46,
+      "median_duration_minutes": 45.5,
+      "median_visibility_mi": 10.0,
+      "median_temp_f": 64.0,
+      "junction_pct": 1.22,
+      "traffic_signal_pct": 5.29,
+      "weekend_pct": 6.71,
+      "night_pct": 25.03,
+      "avg_start_hour": 11.21,
+      "centroid_lat": 36.32231,
+      "centroid_lng": -96.01562,
+      "top_state": "CA",
+      "top_weather": "Clear",
+      "top_city": "Houston",
+      "top_states": [
+        {
+          "name": "CA",
+          "count": 594
+        },
+        {
+          "name": "TX",
+          "count": 419
+        },
+        {
+          "name": "OK",
+          "count": 362
+        },
+        {
+          "name": "AZ",
+          "count": 361
+        }
+      ],
+      "top_weathers": [
+        {
+          "name": "Clear",
+          "count": 1614
+        },
+        {
+          "name": "Cloudy",
+          "count": 1479
+        },
+        {
+          "name": "Rain",
+          "count": 172
+        },
+        {
+          "name": "Fog / Low Visibility",
+          "count": 104
+        }
+      ],
+      "top_cities": [
+        {
+          "name": "Houston",
+          "count": 307
+        },
+        {
+          "name": "Tulsa",
+          "count": 185
+        },
+        {
+          "name": "Oklahoma City",
+          "count": 143
+        }
+      ]
+    }
+  ]
+}

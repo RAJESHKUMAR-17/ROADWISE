@@ -1,0 +1,42 @@
+{
+  "source_dataset": "US Accidents (sobhanmoosavi/us-accidents)",
+  "kaggle_slug": "sobhanmoosavi/us-accidents",
+  "raw_file_path": "D:\\archive (4)\\US_Accidents_March23.csv",
+  "cleaned_sample_path": "D:\\us_accidents_processed\\us_accidents_cleaned.csv",
+  "full_summary_path": "D:\\us_accidents_processed\\full_us_summary.json",
+  "full_dataset_accounting": {
+    "total_raw_rows": 7728394,
+    "valid_rows": 7728394,
+    "invalid_dates_removed": 0,
+    "invalid_coords_removed": 0,
+    "unique_states": 49,
+    "severity_counts": {
+      "1": 67366,
+      "2": 6156981,
+      "3": 1299337,
+      "4": 204710
+    },
+    "high_severity_count": 1504047,
+    "high_severity_pct": 19.46
+  },
+  "modeling_sample_accounting": {
+    "sampling_strategy": "Chronologically stratified Source2 (MapQuest) sample, 2018-01 to 2022-12, preventing Source1 post-2020 severity label policy shift.",
+    "initial_sampled_rows": 114000,
+    "duplicates_removed": 44,
+    "final_labeled_rows": 113956,
+    "high_severity_1_count": 38006,
+    "low_moderate_0_count": 75950,
+    "high_severity_rate": 0.3335,
+    "unique_states": 48,
+    "date_range": {
+      "min_start_time": "2018-01-01 01:52:12",
+      "max_start_time": "2022-09-08 17:56:22"
+    }
+  },
+  "target_definition": "HIGH_SEVERITY = 1 if Severity >= 3 (major traffic delay / severe emergency response), else 0 (Severity 1-2).",
+  "target_limitations": [
+    "Severity (1-4) reflects traffic delay impact and incident scale as logged by traffic telemetry providers rather than direct clinical injury counts.",
+    "Source1 (Bing) shifted severity assignment thresholds in late 2020 (dropping from ~21% to ~2.7% Severity >= 3); Source2 (MapQuest, 2018-2022) maintains a consistent 30%-35% Severity >= 3 distribution for reliable chronological modeling.",
+    "Post-incident variables (End_Time, Distance(mi), Description, duration_minutes) are excluded from predictive modeling to avoid data leakage."
+  ]
+}

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Administrator Dashboard | ROADWISE Urban Risk Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="admin-dashboard">
+  <div id="navbar-root"></div>
+
+  <section class="subpage-banner">
+    <div class="subpage-banner-grid grid-faint"></div>
+    <div class="subpage-banner-inner">
+      <div>
+        <span class="eyebrow">System Governance</span>
+        <h1>Administrator User &amp; Audit Console</h1>
+        <p id="adm-welcome-sub">
+          Manage General Public, Traffic Police, and Emergency Services accounts, monitor MySQL activity
+          logs, and review system-wide metrics.
+        </p>
+      </div>
+      <div style="display:flex; gap:0.55rem; align-items:center; flex-wrap:wrap;">
+        <button type="button" id="adm-refresh-btn" class="btn btn-coral btn-sm">Refresh Console</button>
+        <span class="status-pill" id="page-status-pill">
+          <span class="status-dot"></span>
+          <span id="page-status-text">Checking API...</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <main class="container" id="protected-main">
+    <div id="adm-error" class="alert alert-error" style="display:none; margin-bottom:1rem;"></div>
+    <div id="adm-ok" class="alert" style="display:none; margin-bottom:1rem; background:rgba(22,163,74,0.1); border-color:rgba(22,163,74,0.35); color:#15803d;"></div>
+
+    <!-- System Statistics KPIs -->
+    <section class="kpi-grid" style="margin-bottom:1.75rem;">
+      <div class="surface kpi-card">
+        <div class="kpi-label">Registered Accounts</div>
+        <div class="kpi-value coral" id="adm-kpi-users">&mdash;</div>
+        <div class="kpi-note" id="adm-kpi-active">Active vs Inactive</div>
+      </div>
+      <div class="surface kpi-card">
+        <div class="kpi-label">Role Breakdown</div>
+        <div class="kpi-value" style="font-size:1.05rem;" id="adm-kpi-roles">&mdash;</div>
+        <div class="kpi-note">Public / Police / EMS / Admin</div>
+      </div>
+      <div class="surface kpi-card">
+        <div class="kpi-label">Predictions Logged</div>
+        <div class="kpi-value" id="adm-kpi-preds">&mdash;</div>
+        <div class="kpi-note" id="adm-kpi-preds-sub">Across Guest &amp; Signed Users</div>
+      </div>
+      <div class="surface kpi-card">
+        <div class="kpi-label">Security &amp; ML Health</div>
+        <div class="kpi-value" style="font-size:1.05rem;" id="adm-kpi-model">&mdash;</div>
+        <div class="kpi-note" id="adm-kpi-revoked">Revoked tokens &amp; audit events</div>
+      </div>
+    </section>
+
+    <!-- Provision Account + User Directory -->
+    <section class="admin-mgmt-grid section-block">
+      <div class="surface card-pad card-accent-left">
+        <h2 style="font-size:1.05rem; margin-bottom:0.25rem;">Provision New User Account</h2>
+        <p style="font-size:0.8rem; color:var(--muted-foreground); margin-bottom:1rem;">
+          Create General Public, Traffic Police, or Emergency Services accounts securely (Argon2id hashed).
+        </p>
+
+        <form id="adm-create-user-form">
+          <div class="form-group" style="margin-bottom:0.75rem;">
+            <label for="adm-new-name">Full Name <span class="req">*</span></label>
+            <input type="text" id="adm-new-name" class="form-control" minlength="2" required placeholder="e.g. Captain Dana Brooks" />
+          </div>
+          <div class="form-group" style="margin-bottom:0.75rem;">
+            <label for="adm-new-email">Email <span class="req">*</span></label>
+            <input type="email" id="adm-new-email" class="form-control" required placeholder="user@agency.gov" />
+          </div>
+          <div class="form-grid" style="margin-bottom:0.75rem;">
+            <div class="form-group">
+              <label for="adm-new-role">Role <span class="req">*</span></label>
+              <select id="adm-new-role" class="form-control" required>
+                <option value="general_public">General Public</option>
+                <option value="traffic_police">Traffic Police</option>
+                <option value="emergency_services">Emergency Services</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="adm-new-password">Initial Password <span class="req">*</span></label>
+              <input type="password" id="adm-new-password" class="form-control" minlength="8" required placeholder="Min 8 chars" />
+            </div>
+          </div>
+          <button type="submit" id="adm-create-btn" class="btn btn-coral" style="width:100%;">
+            Create Account
+          </button>
+        </form>
+      </div>
+
+      <div class="surface card-pad">
+        <div class="card-top-row">
+          <div>
+            <h2 style="font-size:1.05rem;">User Management Directory</h2>
+            <div style="font-size:0.8rem; color:var(--muted-foreground);">Activate, deactivate, or remove user accounts in MySQL</div>
+          </div>
+          <select id="adm-role-filter" class="form-control" style="max-width:170px; height:34px; font-size:0.8rem;">
+            <option value="all">All Roles</option>
+            <option value="general_public">General Public</option>
+            <option value="traffic_police">Traffic Police</option>
+            <option value="emergency_services">Emergency Services</option>
+            <option value="administrator">Administrator</option>
+          </select>
+        </div>
+        <div class="table-wrap" style="max-height:360px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adm-users-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Application Activity Logs -->
+    <section class="surface card-pad section-block">
+      <div class="card-top-row">
+        <div>
+          <h2 style="font-size:1.05rem;">Application Activity &amp; Security Audit Logs</h2>
+          <div style="font-size:0.8rem; color:var(--muted-foreground);">Authentic MySQL <code>activity_logs</code> records (logins, registrations, predictions, PDFs, admin updates)</div>
+        </div>
+        <span class="badge" id="adm-logs-badge">Loading logs...</span>
+      </div>
+      <div class="table-wrap" style="max-height:380px; overflow-y:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp (UTC)</th>
+              <th>Action</th>
+              <th>Actor</th>
+              <th>Role</th>
+              <th>Target</th>
+              <th>Status</th>
+              <th>Detail</th>
+            </tr>
+          </thead>
+          <tbody id="adm-logs-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-root"></div>
+  <script src="js/main.js"></script>
+  <script src="js/admin_dashboard.js"></script>
+</body>
+</html>

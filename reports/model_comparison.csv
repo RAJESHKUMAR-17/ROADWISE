@@ -1,0 +1,4 @@
+model_key,model_name,cv_f1_macro,val_accuracy,val_precision,val_recall,val_f1,val_f1_macro,val_roc_auc,val_ece_severe,val_selection_score,test_accuracy,test_f1,test_f1_macro,test_roc_auc,test_ece_severe,selected_best
+random_forest,Random Forest Classifier,0.3488,0.7384,0.743,0.7384,0.7404,0.3742,0.8049,0.1433,0.6314,0.5593,0.5013,0.324,0.652,0.1527,True
+decision_tree,Decision Tree Classifier,0.3436,0.7503,0.7425,0.7503,0.7457,0.3656,0.7928,0.0716,0.6273,0.5732,0.5099,0.3197,0.6626,0.0703,False
+logistic_regression,Logistic Regression,0.3004,0.7136,0.7026,0.7136,0.6796,0.3152,0.7619,0.059,0.5801,0.5257,0.448,0.2707,0.6148,0.0489,False

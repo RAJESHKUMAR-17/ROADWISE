@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>General Public Dashboard | ROADWISE Urban Risk Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="public-dashboard">
+  <div id="navbar-root"></div>
+
+  <section class="subpage-banner">
+    <div class="subpage-banner-grid grid-faint"></div>
+    <div class="subpage-banner-inner">
+      <div>
+        <span class="eyebrow">General Public Workspace</span>
+        <h1 id="pub-welcome-title">Welcome to ROADWISE</h1>
+        <p id="pub-welcome-sub">
+          Check accident risk ahead of travel, manage your personal saved predictions, inspect prediction
+          details, and download PDF safety reports.
+        </p>
+      </div>
+      <div style="display:flex; gap:0.55rem; align-items:center; flex-wrap:wrap;">
+        <a href="prediction.html" class="btn btn-coral btn-sm">+ New Risk Prediction</a>
+        <span class="status-pill" id="page-status-pill">
+          <span class="status-dot"></span>
+          <span id="page-status-text">Checking API...</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <main class="container" id="protected-main">
+    <div id="pub-error" class="alert alert-error" style="display:none; margin-bottom:1rem;"></div>
+
+    <!-- Personal KPI Strip -->
+    <section class="kpi-grid" style="margin-bottom:1.75rem;">
+      <div class="surface kpi-card">
+        <div class="kpi-label">My Saved Predictions</div>
+        <div class="kpi-value coral" id="pub-kpi-total">&mdash;</div>
+        <div class="kpi-note">Private to your account</div>
+      </div>
+      <div class="surface kpi-card">
+        <div class="kpi-label">High Risk Routes Checked</div>
+        <div class="kpi-value" id="pub-kpi-high">&mdash;</div>
+        <div class="kpi-note">Predicted HIGH RISK assessments</div>
+      </div>
+      <div class="surface kpi-card">
+        <div class="kpi-label">Medium / Low Risk</div>
+        <div class="kpi-value" id="pub-kpi-modlow">&mdash;</div>
+        <div class="kpi-note">Moderate and lower-risk trips</div>
+      </div>
+      <div class="surface kpi-card">
+        <div class="kpi-label">Latest Checked Location</div>
+        <div class="kpi-value" style="font-size:1.1rem;" id="pub-kpi-latest">&mdash;</div>
+        <div class="kpi-note">Run a new check anytime</div>
+      </div>
+    </section>
+
+    <!-- Profile Card + Basic Road Safety Recommendations + Shortcut -->
+    <section class="grid-2 section-block">
+      <div class="surface card-pad">
+        <div class="card-top-row">
+          <div>
+            <h2 style="font-size:1.05rem;">My Profile &amp; Quick Shortcut</h2>
+            <div style="font-size:0.8rem; color:var(--muted-foreground);">Authenticated General Public account details</div>
+          </div>
+          <span class="badge">General Public</span>
+        </div>
+        <div class="kv-list" id="pub-profile-list" style="margin-bottom:1rem;"></div>
+        <a href="prediction.html" class="btn btn-coral" style="width:100%;">
+          Launch 2-Input Accident Risk Prediction &rarr;
+        </a>
+      </div>
+
+      <div class="surface card-pad card-accent-left">
+        <div class="card-top-row">
+          <div>
+            <h2 style="font-size:1.05rem;">Road Safety Recommendations</h2>
+            <div style="font-size:0.8rem; color:var(--muted-foreground);">Advisory tips by predicted risk tier</div>
+          </div>
+          <div class="segmented navy" role="tablist">
+            <button type="button" data-pub-tier="LOW RISK">Low</button>
+            <button type="button" class="active" data-pub-tier="MEDIUM RISK">Medium</button>
+            <button type="button" data-pub-tier="HIGH RISK">High</button>
+          </div>
+        </div>
+        <ul class="advisory-list" id="pub-safety-list"></ul>
+        <p id="pub-disclaimer" style="font-size:0.78rem; color:var(--muted-foreground); margin-top:1rem;"></p>
+      </div>
+    </section>
+
+    <!-- Personal Prediction Details Panel (Populated when user selects a saved row) -->
+    <section class="surface card-pad section-block" id="pub-detail-card" style="display:none;">
+      <div class="card-top-row">
+        <div>
+          <h2 style="font-size:1.05rem;" id="pub-detail-title">Prediction Details</h2>
+          <div style="font-size:0.8rem; color:var(--muted-foreground);" id="pub-detail-sub">Selected personal assessment</div>
+        </div>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <button type="button" id="pub-detail-pdf-btn" class="btn btn-coral btn-sm">Download PDF Report</button>
+          <button type="button" id="pub-detail-close-btn" class="btn btn-outline btn-sm">Close</button>
+        </div>
+      </div>
+      <div class="kv-list" id="pub-detail-kv"></div>
+    </section>
+
+    <!-- Personal Previous Prediction History -->
+    <section class="surface card-pad section-block">
+      <div class="card-top-row">
+        <div>
+          <h2 style="font-size:1.05rem;">My Prediction History</h2>
+          <div style="font-size:0.8rem; color:var(--muted-foreground);">Showing strictly your own saved US risk predictions</div>
+        </div>
+        <a href="prediction.html" class="btn btn-outline btn-sm">+ Predict Another Route</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Report ID</th>
+              <th>US Location</th>
+              <th>Travel Date &amp; Time</th>
+              <th>Predicted Severity</th>
+              <th>Risk Category</th>
+              <th>Confidence</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="pub-history-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-root"></div>
+  <script src="js/main.js"></script>
+  <script src="js/public_dashboard.js"></script>
+</body>
+</html>
